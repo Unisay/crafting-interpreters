@@ -38,3 +38,6 @@ core.*
 
 # Local configuration files
 .claude/settings.local.json
+
+# NIX artifacts
+result/
