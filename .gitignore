@@ -1,0 +1,40 @@
+# Zig build artifacts
+zig-cache/
+zig-out/
+.zig-cache/
+
+# Binary output
+*.exe
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+*.lib
+
+# Editor and IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Test files
+test_*.zig
+
+# Core dumps
+core
+core.*
+*.core
+
+# Coverage reports
+*.profraw
+*.profdata
+
+# Local configuration files
+.claude/settings.local.json
