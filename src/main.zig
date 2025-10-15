@@ -35,6 +35,35 @@ pub fn main() !void {
         .Ok => |value| {
             std.debug.print("{d}\n", .{value});
         },
-        .RuntimeError => return error.RuntimeError,
+        .RuntimeError => |err| {
+            // Print error type
+            const error_name = switch (err.error_type) {
+                .StackUnderflow => "Stack underflow",
+                .AllocationFailed => "Allocation failed",
+                .InvalidBytecode => "Invalid bytecode",
+            };
+            std.debug.print("Runtime Error: {s}\n", .{error_name});
+
+            // Print instruction pointer and opcode
+            if (err.ip < chunk.code.items.len) {
+                const opcode: chunk_mod.OpCode = @enumFromInt(chunk.code.items[err.ip]);
+                const opcode_name = switch (opcode) {
+                    .Constant => "CONSTANT",
+                    .Add => "ADD",
+                    .Return => "RETURN",
+                };
+                std.debug.print("  at offset {d:0>4} ({s} instruction)\n", .{ err.ip, opcode_name });
+            }
+
+            // Print stack contents
+            std.debug.print("  Stack: [", .{});
+            for (err.stack, 0..) |value, i| {
+                if (i > 0) std.debug.print(", ", .{});
+                std.debug.print("{d}", .{value});
+            }
+            std.debug.print("]\n", .{});
+
+            std.process.exit(1);
+        },
     }
 }

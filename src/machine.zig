@@ -1,9 +1,21 @@
 const std = @import("std");
 const chunk_mod = @import("chunk.zig");
 
+pub const RuntimeErrorType = enum {
+    StackUnderflow,
+    AllocationFailed,
+    InvalidBytecode,
+};
+
+pub const RuntimeError = struct {
+    error_type: RuntimeErrorType,
+    ip: usize,
+    stack: []const chunk_mod.Value,
+};
+
 pub const InterpretResult = union(enum) {
     Ok: chunk_mod.Value,
-    RuntimeError,
+    RuntimeError: RuntimeError,
 };
 
 pub const VM = struct {
@@ -23,6 +35,14 @@ pub const VM = struct {
         self.stack.deinit(self.allocator);
     }
 
+    fn runtimeError(self: *const VM, error_type: RuntimeErrorType) InterpretResult {
+        return InterpretResult{ .RuntimeError = .{
+            .error_type = error_type,
+            .ip = self.ip,
+            .stack = self.stack.items,
+        } };
+    }
+
     pub fn interpret(self: *VM, chunk: *const chunk_mod.Chunk) InterpretResult {
         self.ip = 0;
 
@@ -37,32 +57,32 @@ pub const VM = struct {
 
                     // Push value onto stack
                     self.stack.append(self.allocator, value) catch {
-                        return InterpretResult.RuntimeError;
+                        return self.runtimeError(.AllocationFailed);
                     };
 
                     self.ip += 2; // Skip opcode + operand
                 },
                 .Add => {
                     // Pop two values, add them, push result
-                    const b = self.stack.pop() orelse return InterpretResult.RuntimeError;
-                    const a = self.stack.pop() orelse return InterpretResult.RuntimeError;
+                    const b = self.stack.pop() orelse return self.runtimeError(.StackUnderflow);
+                    const a = self.stack.pop() orelse return self.runtimeError(.StackUnderflow);
                     const result = a + b;
 
                     self.stack.append(self.allocator, result) catch {
-                        return InterpretResult.RuntimeError;
+                        return self.runtimeError(.AllocationFailed);
                     };
 
                     self.ip += 1;
                 },
                 .Return => {
                     // Pop and return top of stack
-                    const value = self.stack.pop() orelse return InterpretResult.RuntimeError;
+                    const value = self.stack.pop() orelse return self.runtimeError(.StackUnderflow);
                     return InterpretResult{ .Ok = value };
                 },
             }
         }
 
         // Should never reach here - bytecode should end with Return
-        return InterpretResult.RuntimeError;
+        return self.runtimeError(.InvalidBytecode);
     }
 };
