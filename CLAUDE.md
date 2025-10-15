@@ -8,6 +8,21 @@ This is a Zig implementation of "clox" from the book *Crafting Interpreters* by 
 
 ## Build and Run Commands
 
+### Using Nix (Recommended)
+
+```bash
+# Build and run clox in one command
+nix run
+
+# Build clox package (output in ./result/bin/clox)
+nix build
+
+# Enter development shell
+nix develop
+```
+
+### Using Zig directly
+
 ```bash
 # Build the interpreter
 zig build
@@ -16,7 +31,7 @@ zig build
 ./zig-out/bin/clox
 ```
 
-The project uses Zig's standard build system. The executable is named `clox` and builds to `zig-out/bin/`.
+The project uses Zig's standard build system with Nix flake integration. The executable is named `clox` and builds to `zig-out/bin/` (or `result/bin/` when using Nix).
 
 ## Architecture
 

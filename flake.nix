@@ -54,6 +54,39 @@
       {
         formatter = treefmtEval.config.build.wrapper;
 
+        packages.default = pkgs.stdenv.mkDerivation {
+          pname = "clox";
+          version = "0.1.0";
+
+          src = ./.;
+
+          nativeBuildInputs = [ zig ];
+
+          buildPhase = ''
+            runHook preBuild
+            export ZIG_GLOBAL_CACHE_DIR=$TMPDIR/zig-cache
+            zig build
+            runHook postBuild
+          '';
+
+          installPhase = ''
+            runHook preInstall
+            mkdir -p $out/bin
+            cp zig-out/bin/clox $out/bin/clox
+            runHook postInstall
+          '';
+
+          meta = {
+            description = "Zig implementation of clox from Crafting Interpreters";
+            mainProgram = "clox";
+          };
+        };
+
+        apps.default = {
+          type = "app";
+          program = "${self.packages.${system}.default}/bin/clox";
+        };
+
         devShells.default = pkgs.mkShell {
           buildInputs = [
             zig
